@@ -28,12 +28,6 @@ No cloud account, network access, package installation, or third-party Python li
 - A1 reference versus updated A2 S01 comparison with an explicit comparability caveat
 - Editable S07 hypothesis builder and CSV handoff; the unsimulated candidate is excluded from all result plots and rankings
 - Folder import with file inventory; schema-matched hourly and sensor CSVs produce monthly energy bars and non-interpolated spatial point maps
-- Global S01-S06 multi-select applied across the scenario plots, rankings, pairwise comparison context and material-study views
-- TOPSIS ranking with vector-normalized criteria, adjustable discipline weights, ideal/worst distances and a dashed componentwise ideal reference
-- Six-panel daylight maps with a fixed 0-100% scale, plus daylight-by-sensor-coordinate profiles
-- Same-week summer/winter operative-temperature overlays for selected systems, optional outdoor-temperature line, and an occupancy/lighting schedule profile when schedule columns are imported
-- Assignment 1 vs Assignment 2 baseline index plot alongside the existing values table
-- Additive S09 forecast/validation panel using y-hat(S09) = y(S07) + y(S08) - y(S02), activated only when the matching simulation rows are imported
 - THA-inspired rose/charcoal color scheme with system-aware light/dark mode and a manual toggle
 - Full-screen chart and result-card view: double-click a plot or table, or use its Expand button; return with Back or Escape
 - Scenario inspection from the top selector, scenario matrix, or parallel-coordinate line; the detail card shows all configured construction inputs and HPC target checks
@@ -76,10 +70,7 @@ The construction layer and material values shown in `config/constructions.json` 
 ## Known limitations in this build
 
 - ZIP extraction is not implemented in the browser. Extract archives first and select the extracted folder.
-- Hourly energy and sensor rows are imported when their header columns match the documented schemas. Schedule CSVs can be imported for a 24-hour occupancy/lighting profile. EPW parsing, automatic hot/cold-week detection and duration curves are not implemented.
-- The room-depth daylight chart uses either x or y sensor coordinate. The user must confirm which coordinate runs from the fa�ade to the back of the room; the app does not infer that orientation.
-- TOPSIS uses vector normalization and the current domain weights. It ranks the selected simulated scenarios; its componentwise ideal is not a simulated or necessarily feasible building.
-- The additive S09 panel is a local two-factor response estimate, not a trained general surrogate. S07 and S08 outputs must exist before a forecast can be calculated, and S09 must be simulated to validate it.
+- Hourly energy and sensor rows are imported when their header columns match the documented schemas. EPW parsing, occupancy schedules, adaptive filtering, hot/cold-week selection, duration curves and timestamped operative-temperature profiles are not implemented yet.
 - Hourly and sensor archives are expected in the Library but have not yet been imported here. The corresponding views remain empty until their CSV files are selected.
 - D01 and D02 have total thicknesses only; their layer details were not available in the supplied text.
 - AW02 U-value is represented as a preliminary range; AW03 is a preliminary estimate. AW01/AW04 export values are displayed as supplied.
@@ -89,14 +80,13 @@ The construction layer and material values shown in `config/constructions.json` 
 
 ```text
 SIM_BuildingPerformancePlatform/
-��� START.bat
-��� SETUP.bat
-��� README.md
-��� serve.py
-��� app/                 # browser interface and visualization code
-��� config/              # editable scenarios, HPCs, assemblies/materials
-��� data/raw/results/    # current result summary
-��� docs/                # inventory and developer notes
-��� exports/             # suggested destination for exported files
+├── START.bat
+├── SETUP.bat
+├── README.md
+├── serve.py
+├── app/                 # browser interface and visualization code
+├── config/              # editable scenarios, HPCs, assemblies/materials
+├── data/raw/results/    # current result summary
+├── docs/                # inventory and developer notes
+└── exports/             # suggested destination for exported files
 ```
-
