@@ -28,6 +28,7 @@ No cloud account, network access, package installation, or third-party Python li
 - A1 reference versus updated A2 S01 comparison with an explicit comparability caveat
 - Folder import with file inventory; schema-matched hourly and sensor CSVs produce monthly energy bars and non-interpolated spatial point maps
 - THA-inspired rose/charcoal color scheme with system-aware light/dark mode and a manual toggle
+- Full-screen chart and result-card view: double-click a plot or table, or use its Expand button; return with Back or Escape
 - Data-quality and provenance report
 - CSV results import, browser-local persistence and CSV downloads
 - Custom two-axis chart builder

@@ -291,3 +291,29 @@ function renderMaterialDelta(){
   const bars=points.map((p,i)=>{const slot=iw/points.length,bw=Math.min(70,slot*.58),x=L+i*slot+(slot-bw)/2,barH=Math.abs(p.value)/max*(ih*.44),y=p.value>=0?zero-barH:zero;return`<g><title>${p.id}: ${fmt(p.value,2)} relative to C00</title><rect class="bar" x="${x}" y="${y}" width="${bw}" height="${barH}" fill="${color(p.id)}"/><text class="chart-value" text-anchor="middle" x="${x+bw/2}" y="${p.value>=0?y-5:y+barH+13}">${p.value>0?'+':''}${fmt(p.value,2)}</text><text class="chart-label" text-anchor="middle" x="${x+bw/2}" y="${h-15}">${p.id}</text></g>`;}).join('');
   el.innerHTML=`<div class="chart-wrap"><svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Material study differences from concrete C00">${grid}${bars}</svg></div>`;
 }
+
+let expandedCard=null,expandedPlaceholder=null,expandedFocus=null,expandedOverlay=null;
+function closeExpandedCard(){
+  if(!expandedCard||!expandedPlaceholder)return;
+  expandedPlaceholder.parentNode?.insertBefore(expandedCard,expandedPlaceholder);expandedPlaceholder.remove();expandedCard.classList.remove('is-expanded');expandedOverlay?.remove();
+  const focus=expandedFocus;expandedCard=null;expandedPlaceholder=null;expandedFocus=null;expandedOverlay=null;focus?.focus();
+}
+function openExpandedCard(card,focusTarget){
+  if(!card||expandedCard)return;
+  expandedCard=card;expandedFocus=focusTarget||card.querySelector('.plot-expand-action');expandedPlaceholder=document.createComment('plot-card-original-position');card.parentNode.insertBefore(expandedPlaceholder,card);
+  const title=card.querySelector('.card-head h3')?.textContent?.trim()||'Plot';expandedOverlay=document.createElement('section');expandedOverlay.className='plot-fullscreen';expandedOverlay.setAttribute('role','dialog');expandedOverlay.setAttribute('aria-modal','true');expandedOverlay.setAttribute('aria-label',`${title} in fullscreen`);
+  expandedOverlay.innerHTML=`<header class="plot-fullscreen-top"><div><span class="eyebrow">EXPANDED VIEW</span><h2>${esc(title)}</h2></div><button type="button" class="button primary plot-fullscreen-back" aria-label="Back to dashboard">← Back</button></header><div class="plot-fullscreen-body"></div>`;
+  document.body.append(expandedOverlay);expandedOverlay.querySelector('.plot-fullscreen-body').append(card);card.classList.add('is-expanded');expandedOverlay.querySelector('.plot-fullscreen-back').addEventListener('click',closeExpandedCard);expandedOverlay.querySelector('.plot-fullscreen-back').focus();
+}
+function enhanceExpandableCards(root=document){
+  root.querySelectorAll('.chart-card,.table-card').forEach(card=>{
+    if(card.dataset.expandReady==='true'||card.closest('#presentation'))return;const head=card.querySelector('.card-head');if(!head)return;card.dataset.expandReady='true';
+    const button=document.createElement('button');button.type='button';button.className='plot-expand-action';button.title='Open this view fullscreen';button.setAttribute('aria-label',`Open ${card.querySelector('.card-head h3')?.textContent?.trim()||'plot'} fullscreen`);button.innerHTML='<span aria-hidden="true">⛶</span><span class="expand-label">Expand</span>';button.addEventListener('click',()=>openExpandedCard(card,button));head.append(button);
+  });
+}
+document.addEventListener('DOMContentLoaded',()=>{
+  enhanceExpandableCards();
+  const observer=new MutationObserver(records=>records.forEach(record=>record.addedNodes.forEach(node=>{if(node.nodeType===1)enhanceExpandableCards(node);})));observer.observe(document.querySelector('main')||document.body,{childList:true,subtree:true});
+  document.addEventListener('dblclick',event=>{if(event.target.closest('button,input,select,a'))return;const card=event.target.closest('.chart-card,.table-card');if(!card||card.closest('#presentation'))return;openExpandedCard(card);});
+  document.addEventListener('keydown',event=>{if(expandedCard&&event.key==='Escape'){event.preventDefault();closeExpandedCard();}});
+});
