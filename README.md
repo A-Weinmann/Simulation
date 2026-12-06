@@ -1,0 +1,80 @@
+# SIM Building Performance Platform
+
+An offline-first, local web app for the THA Simulation in AEC Assignment 2. It presents the supplied annual simulation summary, scenario definitions, HPC target checks, a configurable weighted comparison, a six-criterion Pareto set, and the agreed construction library.
+
+## Start on Windows 11
+
+1. Extract this folder anywhere on the computer.
+2. Run `SETUP.bat` once to check Python 3.10 or newer.
+3. Run `START.bat`. It starts a local server and opens the browser at `http://127.0.0.1:8765/app/`.
+4. Close the terminal or press Ctrl+C to stop.
+
+No cloud account, network access, package installation, or third-party Python library is needed. The server binds to loopback only.
+
+## Current functions
+
+- Overview cards and dynamic result interpretation
+- Scenario configuration and result matrix
+- Six configurable high-performance criteria
+- Target-attainment table and target-based utilities
+- Discipline weight profiles and custom weights
+- Seeded 2,000-sample ranking robustness analysis across domain weights
+- Pareto dominance across active HPCs
+- Energy, daylight and thermal comfort summary plots
+- Construction variant mapping, wall layer drawings and exported material properties
+- Separate free-running C00/C03/C05 material sensitivity study
+- Data-quality and provenance report
+- CSV results import, browser-local persistence and CSV downloads
+- Custom two-axis chart builder
+- English presentation mode with keyboard controls
+- Dark appearance and browser print/PDF
+
+The app uses standard HTML, CSS, JavaScript and Python's built-in HTTP server. Charts are drawn as native SVG, so the interface remains offline.
+
+## Included data and provenance
+
+`data/raw/results/A2_Ergebnisse_final.csv` is the available current result source (semicolon separated). It has six heated main scenarios, one active-cooling reference and three free-running material-study rows. The scenario/HPC settings and construction assumptions are editable JSON under `config/`.
+
+The construction layer and material values shown in `config/constructions.json` were transcribed from the user-provided summary. Full `Aufbauten_Schichten.csv`, `Aufbauten_Uebersicht.csv`, hourly result series, Radiance sensor grids, EPW weather archive and schedules could not be copied into this workspace during this run because the Library download endpoint failed DNS resolution. The app marks analyses that need those files as unavailable. Import the corresponding CSVs as they become available; annual aggregates are not used to invent hourly or spatial data.
+
+## Configuration and extension
+
+- Add scenario rows to `config/scenarios.json`; result IDs are matched by `szenario_info`.
+- Add or change an HPC in `config/hpcs.json`. `field` must match a result CSV column.
+- Add assemblies and materials to `config/constructions.json`.
+- Import a replacement semicolon or comma separated results CSV with the header row. The browser maps columns by their names and keeps the selected results in that browser's local storage.
+- Edit `app/app.js` to add new metric calculations, visual components or presentation slides. Keep parsing/calculation separate from SVG rendering where possible.
+
+## Method notes
+
+- The default ranking is restricted to SIM_S01_F through SIM_S06_F.
+- Discipline weights start at one third each; two active criteria within a discipline split that domain weight equally.
+- Max criteria use `min(value / target, 1)`. Positive-target min criteria use `min(target / value, 1)`. A zero target for overheating uses `exp(-value / 10 Kh/a)`; 10 Kh/a is an explicit scale assumption that can be changed in `app/app.js`.
+- Weight robustness uses 2,000 uniform Dirichlet(1,1,1) domain-weight samples with seed 20261206. Top-rank frequency is only stability over that selected weight space.
+- Missing values are not interpreted as zero; incomplete scenarios do not receive a score.
+- Pareto dominance is a weak dominance check across all active HPCs.
+- The ranking selects among the scenarios provided; it does not identify a global optimum.
+
+## Known limitations in this build
+
+- ZIP extraction and automatic schema mapping are not implemented in the browser. Extract archives first and import a CSV.
+- The result import accepts one summary CSV at a time; it does not yet merge multiple time-series files.
+- No hourly series, spatial sensor data, occupancy schedules or weather file were accessible, so no derived hourly, spatial, occupancy or weather visuals are displayed.
+- D01 and D02 have total thicknesses only; their layer details were not available in the supplied text.
+- AW02 U-value is represented as a preliminary range; AW03 is a preliminary estimate. AW01/AW04 export values are displayed as supplied.
+- Grasshopper v31 file linkage to the exported result table is not independently verified.
+
+## Project layout
+
+```text
+SIM_BuildingPerformancePlatform/
+|-- START.bat
+|-- SETUP.bat
+|-- README.md
+|-- serve.py
+|-- app/                 # browser interface and visualization code
+|-- config/              # editable scenarios, HPCs, assemblies/materials
+|-- data/raw/results/    # current result summary
+|-- docs/                # inventory and developer notes
+|-- exports/             # suggested destination for exported files
+```
