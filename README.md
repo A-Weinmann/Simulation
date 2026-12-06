@@ -30,6 +30,7 @@ No cloud account, network access, package installation, or third-party Python li
 - Folder import with file inventory; schema-matched hourly and sensor CSVs produce monthly energy bars and non-interpolated spatial point maps
 - THA-inspired rose/charcoal color scheme with system-aware light/dark mode and a manual toggle
 - Full-screen chart and result-card view: double-click a plot or table, or use its Expand button; return with Back or Escape
+- Scenario inspection from the top selector, scenario matrix, or parallel-coordinate line; the detail card shows all configured construction inputs and HPC target checks
 - Data-quality and provenance report
 - CSV results import, browser-local persistence and CSV downloads
 - Custom two-axis chart builder

@@ -9,11 +9,16 @@ let importedHourly = [];
 let importedSensors = [];
 state.normalization=safeGet('normalization')||'target';
 
+function svgWrappedLabel(text,x,y,maxChars=14,anchor='middle',className='axis-label'){
+  const words=String(text).split(/\s+/).flatMap(word=>{if(word.length<=maxChars)return[word];if(word.includes('-'))return word.split('-').map((part,i,a)=>i<a.length-1?`${part}-`:part);return word.match(new RegExp(`.{1,${maxChars}}`,'g'));}),lines=[];let line='';for(const word of words){if(line&&`${line} ${word}`.length>maxChars){lines.push(line);line=word;}else line=line?`${line} ${word}`:word;}if(line)lines.push(line);
+  const first=y-(lines.length-1)*5;return `<text class="${className}" text-anchor="${anchor}" x="${x}" y="${first}">${lines.map((part,i)=>`<tspan x="${x}" dy="${i?11:0}">${esc(part)}</tspan>`).join('')}</text>`;
+}
+function setFocusScenario(id){state.focus=id;const s=$('#focusScenario');if(s)s.value=id;renderAll();}
 function enhancedParallelChart(id, rows, dimensions) {
   const el=document.getElementById(id);
   if(!el)return;
   if(!rows.length||dimensions.length<2){el.innerHTML='<div class="empty-state"><div><b>Not enough data</b>Import additional scenarios or criteria.</div></div>';return;}
-  const w=900,h=310,L=42,R=26,T=48,B=52,iw=w-L-R,ih=h-T-B,xAt=i=>L+iw*i/(dimensions.length-1);
+  const w=Math.max(1120,dimensions.length*138),h=470,L=70,R=70,T=88,B=68,iw=w-L-R,ih=h-T-B,xAt=i=>L+iw*i/(dimensions.length-1);
   const prepared=dimensions.map(([key,label,mode])=>{
     const vals=rows.map(r=>r[key]).filter(v=>v!==null&&v!==undefined&&v!=='');
     if(mode==='category'){const cats=[...new Set(vals.map(String))];return{key,label,kind:'category',cats};}
@@ -26,12 +31,12 @@ function enhancedParallelChart(id, rows, dimensions) {
   let axes='',paths='';
   prepared.forEach((d,i)=>{
     const x=xAt(i);
-    axes+=`<line class="axis" x1="${x}" x2="${x}" y1="${T}" y2="${T+ih}"/><text class="axis-label parallel-title" text-anchor="middle" x="${x}" y="${T-22}">${esc(d.label)}</text>`;
+    axes+=`<line class="axis" x1="${x}" x2="${x}" y1="${T}" y2="${T+ih}"/>${svgWrappedLabel(d.label,x,T-42,16,'middle','axis-label parallel-title')}`;
     if(d.kind==='category'){
-      d.cats.forEach((c,j)=>{const y=T+ih*(1-j/Math.max(1,d.cats.length-1));axes+=`<line class="parallel-tick" x1="${x-4}" x2="${x+4}" y1="${y}" y2="${y}"/><text class="axis-label" text-anchor="middle" x="${x}" y="${y-5}">${esc(c)}</text>`;});
+      d.cats.forEach((c,j)=>{const y=T+ih*(1-j/Math.max(1,d.cats.length-1));axes+=`<line class="parallel-tick" x1="${x-4}" x2="${x+4}" y1="${y}" y2="${y}"/>${svgWrappedLabel(c,x+8,y+3,13,'start','axis-label parallel-category')}`;});
     }else{
-      for(let k=0;k<=2;k++){const y=T+ih*k/2,v=d.max-(d.max-d.min)*k/2;axes+=`<line class="parallel-tick" x1="${x-4}" x2="${x+4}" y1="${y}" y2="${y}"/><text class="axis-label" text-anchor="middle" x="${x}" y="${T+ih+17}">${fmt(v,Math.abs(v)<10?1:0)}</text>`;}
-      if(d.direction==='min'||d.direction==='max')axes+=`<text class="axis-label" text-anchor="middle" x="${x}" y="${h-5}">${d.direction==='min'?'↓ better':'↑ better'}</text>`;
+      for(let k=0;k<=2;k++){const y=T+ih*k/2,v=d.max-(d.max-d.min)*k/2;axes+=`<line class="parallel-tick" x1="${x-4}" x2="${x+4}" y1="${y}" y2="${y}"/><text class="axis-label parallel-value" text-anchor="end" x="${x-8}" y="${y+4}">${fmt(v,Math.abs(v)<10?1:0)}</text>`;}
+      if(d.direction==='min'||d.direction==='max')axes+=`<text class="axis-label parallel-better" text-anchor="middle" x="${x}" y="${h-6}">${d.direction==='min'?'↓ better':'↑ better'}</text>`;
     }
   });
   rows.forEach(r=>{
@@ -43,9 +48,11 @@ function enhancedParallelChart(id, rows, dimensions) {
       return`${xAt(i)},${T+ih*(1-p)}`;
     });
     if(pts.some(p=>!p))return;
-    paths+=`<polyline class="parallel-line ${r.id===state.focus?'selected':''}" points="${pts.join(' ')}" stroke="${color(r.id)}"><title>${esc(r.id)} · ${prepared.map(d=>`${esc(d.label)}: ${esc(r[d.key])}`).join(' · ')}</title></polyline>`;
+    paths+=`<polyline class="parallel-line ${r.id===state.focus?'selected':''}" data-scenario="${esc(r.id)}" role="button" tabindex="0" aria-label="Select ${esc(r.id)}" points="${pts.join(' ')}" stroke="${color(r.id)}"><title>${esc(r.id)} · ${prepared.map(d=>`${esc(d.label)}: ${esc(r[d.key])}`).join(' · ')}</title></polyline>`;
   });
-  el.innerHTML=`<div class="chart-wrap parallel-wrap"><svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Parallel coordinates chart">${axes}${paths}</svg></div><div class="parallel-note">Each line is one scenario. Category-axis order is arbitrary and has no ranking meaning.</div><div class="legend">${rows.map(r=>`<span><i style="background:${color(r.id)}"></i>${esc(r.id)}</span>`).join('')}</div>`;
+  el.innerHTML=`<div class="chart-wrap parallel-wrap"><svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Parallel coordinates chart; select a line to inspect its scenario">${axes}${paths}</svg></div><div class="parallel-note">Each line is one scenario. Select a line or scenario label to inspect it. Category positions are arbitrary and have no ranking meaning; numeric axes are scaled independently.</div><div class="legend scenario-legend">${rows.map(r=>`<button type="button" class="scenario-pick ${r.id===state.focus?'is-active':''}" data-scenario="${esc(r.id)}" aria-pressed="${r.id===state.focus}" title="Show details for ${esc(r.id)}"><i style="background:${color(r.id)}"></i>${r.id}</button>`).join('')}</div>`;
+  el.querySelectorAll('.parallel-line').forEach(line=>{line.addEventListener('click',()=>setFocusScenario(line.dataset.scenario));line.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setFocusScenario(line.dataset.scenario);}});});
+  el.querySelectorAll('.scenario-pick').forEach(button=>button.addEventListener('click',()=>setFocusScenario(button.dataset.scenario)));
 }
 
 function renderDesign(){
@@ -177,6 +184,17 @@ function renderA1A2(){
   const defs=[['Heating demand','heizen_kWh_m2','kWh/m²a','lower'],['Lighting demand','licht_kWh_m2','kWh/m²a','lower'],['Mean UDI','UDI_mittel','%','higher'],['sDA 300/50','sDA_prozent','%','higher'],['Comfort 20–26 °C','komfort_20_26_prozent','%','higher']];
   el.innerHTML=`<article class="card table-card"><div class="card-head"><div><span class="eyebrow">A1 REFERENCE VS UPDATED A2 BASELINE</span><h3>Annual values side by side</h3></div></div><div class="table-scroll"><table><thead><tr><th>Metric</th><th>A1 reference</th><th>A2 S01</th><th>Difference (A2 − A1)</th></tr></thead><tbody>${defs.map(([label,key,unit])=>{const old=a1[key],now=Number(s01?.[key]);return `<tr><td>${label}</td><td>${fmt(old,2)} ${unit}</td><td>${fmt(now,2)} ${unit}</td><td>${fmt(now-old,2)} ${unit}</td></tr>`;}).join('')}</tbody></table></div><p class="footnote">A1 values: heating 31.6, lighting 14.8 kWh/m²a, mean UDI 57.1%, sDA 77.1%, comfort 99.98%. Values transcribed from the earlier project dashboard reference; confirm against the final A1 export before formal publication.</p></article>`;
 }
+function renderScenarioDetails(){
+  const el=$('#selectedScenarioDetails');if(!el)return;const id=state.focus||'S01',s=state.scenarios.find(x=>x.id===id),r=mainRows().find(x=>x.id===id);if(!s){el.innerHTML='<div class="empty-state">Select one of the six main scenarios.</div>';return;}
+  const variant=state.constructions.variants.find(x=>x.id===s.construction),wall=state.constructions.assemblies.find(x=>x.id===variant?.wall),partition=state.constructions.assemblies.find(x=>x.id===variant?.partition),slab=state.constructions.assemblies.find(x=>x.id===variant?.slab);
+  const inputs=[['Orientation',`${fmt(s.orientation,0)}°`],['Room dimensions',`${fmt(s.width,1)} × ${fmt(s.depth,1)} m`],['Building system',s.building],['Construction variant',`${s.construction} · ${variant?.name||'—'}`],['Exterior wall',`${variant?.wall||'—'} · ${wall?.name||''}`],['Partition wall',`${variant?.partition||'—'} · ${partition?.name||''}`],['Floor / ceiling',`${variant?.slab||'—'} · ${slab?.name||''}`],['Shading',`${s.shading}${s.slatAngle?` · ${s.slatAngle}° slat angle`:''}`],['Loggia depth',`${fmt(s.loggia,1)} m`],['Ensemble',s.ensemble]];
+  const outputs=state.hpcs.filter(h=>h.active&&h.ranking).map(h=>{const value=Number(r?.[h.field]),met=Number.isFinite(value)&&(h.direction==='min'?value<=h.target:value>=h.target);return[h.name,`${fmt(value,2)} ${h.unit} · target ${h.direction==='min'?'≤':'≥'} ${h.target} ${h.unit} · ${met?'Met':'Missed'}`];});
+  outputs.push(['Cooling demand',`${fmt(r?.kuehlen_kWh_m2,2)} kWh/m²a`],['Reported total',`${fmt(r?.gesamt_kWh_m2,2)} kWh/m²a · as exported`],['Mean DA',`${fmt(r?.DA_mittel,2)}%`],['Occupied hours >26 °C',`${fmt(r?.h_ueber_26C_belegt,0)} h`],['Maximum operative temperature',`${fmt(r?.T_op_max_C,2)} °C`]);
+  const grid=items=>items.map(([a,b])=>`<div><small>${esc(a)}</small><b>${esc(String(b))}</b></div>`).join('');el.innerHTML=`<div class="scenario-detail-top"><div><span class="eyebrow">SELECTED SCENARIO</span><h3>${esc(id)} <span class="badge pass">Simulated</span></h3></div><p>Change the highlighted run using the Scenario selector above, a line in the parallel plot or its legend.</p></div><div class="scenario-detail-columns"><section><h4>What it contains</h4><div class="scenario-detail-grid">${grid(inputs)}</div></section><section><h4>Reported annual performance</h4><div class="scenario-detail-grid">${grid(outputs)}</div></section></div><p class="footnote">Scenario inputs come from the configuration file; performance values come from the annual results export. The reported total is shown as exported and is not assumed to be electricity demand.</p>`;
+}
+function enhanceScenarioTable(){
+  document.querySelectorAll('#scenarioTable tbody tr').forEach(row=>{const id=row.querySelector('.scenario-id')?.textContent.trim();if(!id||!mainRows().some(r=>r.id===id))return;row.tabIndex=0;row.setAttribute('role','button');row.setAttribute('aria-label',`Select scenario ${id} and show its inputs and results`);row.title=`Select ${id}`;row.classList.toggle('scenario-selected-row',id===state.focus);row.onclick=()=>setFocusScenario(id);row.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setFocusScenario(id);}};});
+}
 function candidateData(){
   const get=id=>document.getElementById(id)?.value??'';const construction=get('candConstruction');const variant=state.constructions.variants.find(v=>v.id===construction);
   return {run_id:'SIM_S07_HYPOTHESIS',status:'not_simulated',orientation_deg:Number(get('candOrientation')),width_m:Number(get('candWidth')),depth_m:Number(get('candDepth')),building_system:variant?.name||construction,construction_variant:construction,shading:get('candShading'),louver_angle_deg:get('candSlat')===''?'':Number(get('candSlat')),loggia_depth_m:Number(get('candLoggia')),ensemble:get('candEnsemble'),basis:'S02 daylight-focused geometry + editable construction/shading hypothesis; no performance prediction'};
@@ -201,8 +219,8 @@ function renderScatterMatrix(){
   el.innerHTML=`<div class="chart-wrap matrix-wrap"><svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Scatterplot matrix for six annual HPC values">${body}</svg></div><div class="legend">${rows.map(r=>`<span><i style="background:${color(r.id)}"></i>${r.id}</span>`).join('')}</div>`;
 }
 function renderAll(){
-  renderFocus();renderKpis();renderTables();renderOverview();renderEvaluation();renderDesign();renderScatterMatrix();renderEnergy();renderDaylight();renderComfort();renderMaterials();renderMaterialStudy();renderQuality();
-  renderTernary();renderBumpChart();renderContributions();renderDataCatalogue();renderHourlyCharts();renderSensorCharts();renderA1A2();renderCandidate();$('#dataStatus').textContent=`${state.rows.length} runs · ${mainRows().length} main`;
+  renderFocus();renderKpis();renderTables();enhanceScenarioTable();renderOverview();renderEvaluation();renderDesign();renderScatterMatrix();renderEnergy();renderDaylight();renderComfort();renderMaterials();renderMaterialStudy();renderQuality();
+  renderTernary();renderBumpChart();renderContributions();renderDataCatalogue();renderHourlyCharts();renderSensorCharts();renderA1A2();renderCandidate();renderScenarioDetails();$('#dataStatus').textContent=`${state.rows.length} runs · ${mainRows().length} main`;
   const normLabel=state.normalization==='minmax'?'Min–max within the six main scenarios':'Target-based utility';
   if($('#normalizationNote'))$('#normalizationNote').textContent=state.normalization==='minmax'?'Scores use the observed range in this six-scenario set; target attainment remains in the HPC matrix.':'Scores compare each value with its stated HPC target; overheating uses the documented exponential scale.';
   const scoreSub=$('#kpis .kpi:last-child .kpi-sub');if(scoreSub)scoreSub.textContent=`${normLabel} · not a global optimum`;
@@ -253,6 +271,7 @@ if(safeGet('dark')==='true'||(safeGet('dark')===null&&window.matchMedia?.('(pref
 document.addEventListener('DOMContentLoaded',()=>{
   importedInventory=JSON.parse(safeGet('datasetInventory')||'[]');
   importedHourly=JSON.parse(safeGet('hourlyData')||'[]').map(r=>({...r,_date:new Date(r.timestamp)}));importedSensors=JSON.parse(safeGet('sensorData')||'[]');
+  const explorer=$('#page-explorer');if(explorer&&!$('#selectedScenarioDetails')){const card=document.createElement('article');card.className='card scenario-detail-card';card.id='selectedScenarioDetails';const notice=explorer.querySelector('.limitation');if(notice)explorer.insertBefore(card,notice);else explorer.append(card);}
   const dataPage=$('#page-data');if(dataPage&&!$('#hourlyCharts')){const panels=document.createElement('div');panels.className='grid two';panels.innerHTML='<article class="card chart-card"><div class="card-head"><div><span class="eyebrow">HOURLY IMPORT</span><h3>Monthly energy from time series</h3></div></div><div id="hourlyCharts"></div></article><article class="card chart-card"><div class="card-head"><div><span class="eyebrow">RADIANCE SENSOR IMPORT</span><h3>Spatial daylight maps</h3></div></div><div id="sensorCharts"></div></article>';$('#analysisModules')?.after(panels);}
   const norm=$('#normalizationMode');if(norm){norm.value=state.normalization;norm.addEventListener('change',()=>{state.normalization=norm.value;safeSet('normalization',state.normalization);renderAll();});}
   $('#folderImport')?.addEventListener('change',e=>importDataFolder(e.target.files));
