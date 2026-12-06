@@ -26,6 +26,7 @@ No cloud account, network access, package installation, or third-party Python li
 - Construction variant mapping, wall layer drawings and exported material properties
 - Separate free-running C00/C03/C05 material sensitivity study
 - A1 reference versus updated A2 S01 comparison with an explicit comparability caveat
+- Editable S07 hypothesis builder and CSV handoff; the unsimulated candidate is excluded from all result plots and rankings
 - Folder import with file inventory; schema-matched hourly and sensor CSVs produce monthly energy bars and non-interpolated spatial point maps
 - THA-inspired rose/charcoal color scheme with system-aware light/dark mode and a manual toggle
 - Full-screen chart and result-card view: double-click a plot or table, or use its Expand button; return with Back or Escape

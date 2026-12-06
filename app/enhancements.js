@@ -177,6 +177,14 @@ function renderA1A2(){
   const defs=[['Heating demand','heizen_kWh_m2','kWh/m²a','lower'],['Lighting demand','licht_kWh_m2','kWh/m²a','lower'],['Mean UDI','UDI_mittel','%','higher'],['sDA 300/50','sDA_prozent','%','higher'],['Comfort 20–26 °C','komfort_20_26_prozent','%','higher']];
   el.innerHTML=`<article class="card table-card"><div class="card-head"><div><span class="eyebrow">A1 REFERENCE VS UPDATED A2 BASELINE</span><h3>Annual values side by side</h3></div></div><div class="table-scroll"><table><thead><tr><th>Metric</th><th>A1 reference</th><th>A2 S01</th><th>Difference (A2 − A1)</th></tr></thead><tbody>${defs.map(([label,key,unit])=>{const old=a1[key],now=Number(s01?.[key]);return `<tr><td>${label}</td><td>${fmt(old,2)} ${unit}</td><td>${fmt(now,2)} ${unit}</td><td>${fmt(now-old,2)} ${unit}</td></tr>`;}).join('')}</tbody></table></div><p class="footnote">A1 values: heating 31.6, lighting 14.8 kWh/m²a, mean UDI 57.1%, sDA 77.1%, comfort 99.98%. Values transcribed from the earlier project dashboard reference; confirm against the final A1 export before formal publication.</p></article>`;
 }
+function candidateData(){
+  const get=id=>document.getElementById(id)?.value??'';const construction=get('candConstruction');const variant=state.constructions.variants.find(v=>v.id===construction);
+  return {run_id:'SIM_S07_HYPOTHESIS',status:'not_simulated',orientation_deg:Number(get('candOrientation')),width_m:Number(get('candWidth')),depth_m:Number(get('candDepth')),building_system:variant?.name||construction,construction_variant:construction,shading:get('candShading'),louver_angle_deg:get('candSlat')===''?'':Number(get('candSlat')),loggia_depth_m:Number(get('candLoggia')),ensemble:get('candEnsemble'),basis:'S02 daylight-focused geometry + editable construction/shading hypothesis; no performance prediction'};
+}
+function renderCandidate(){
+  const el=$('#candidateSummary');if(!el)return;const d=candidateData();const fields=[['Orientation','orientation',d.orientation_deg,'°'],['Width','width',d.width_m,'m'],['Depth','depth',d.depth_m,'m'],['Construction','construction',d.construction_variant,''],['Shading','shading',d.shading,''],['Louver angle','slatAngle',d.louver_angle_deg,'°'],['Loggia','loggia',d.loggia_depth_m,'m'],['Ensemble','ensemble',d.ensemble,'']];
+  el.innerHTML=`<div class="candidate-current"><span>Current draft</span><b>SIM_S07_HYPOTHESIS</b><em>Not simulated · not ranked</em></div><div class="candidate-evidence-grid">${fields.map(([label,key,value,unit])=>{const sources=state.scenarios.filter(s=>String(s[key]??'')===String(value??'')).map(s=>s.id);return `<div><small>${label}</small><b>${esc(String(value))}${unit?` ${unit}`:''}</b><span>${sources.length?`Observed in ${sources.join(', ')}`:'Unobserved combination'}</span></div>`;}).join('')}</div>`;
+}
 function renderScatterMatrix(){
   const el=$('#scatterMatrix'),rows=mainRows(),dims=[['heizen_kWh_m2','Heating'],['licht_kWh_m2','Lighting'],['UDI_mittel','UDI'],['sDA_prozent','sDA'],['komfort_20_26_prozent','Comfort'],['Kh_ueber_26C_DIN4108','Overheat']];if(!el)return;
   if(rows.length<2){el.innerHTML='<div class="empty-state">At least two main scenarios are needed.</div>';return;}
@@ -194,7 +202,7 @@ function renderScatterMatrix(){
 }
 function renderAll(){
   renderFocus();renderKpis();renderTables();renderOverview();renderEvaluation();renderDesign();renderScatterMatrix();renderEnergy();renderDaylight();renderComfort();renderMaterials();renderMaterialStudy();renderQuality();
-  renderTernary();renderBumpChart();renderContributions();renderDataCatalogue();renderHourlyCharts();renderSensorCharts();renderA1A2();$('#dataStatus').textContent=`${state.rows.length} runs · ${mainRows().length} main`;
+  renderTernary();renderBumpChart();renderContributions();renderDataCatalogue();renderHourlyCharts();renderSensorCharts();renderA1A2();renderCandidate();$('#dataStatus').textContent=`${state.rows.length} runs · ${mainRows().length} main`;
   const normLabel=state.normalization==='minmax'?'Min–max within the six main scenarios':'Target-based utility';
   if($('#normalizationNote'))$('#normalizationNote').textContent=state.normalization==='minmax'?'Scores use the observed range in this six-scenario set; target attainment remains in the HPC matrix.':'Scores compare each value with its stated HPC target; overheating uses the documented exponential scale.';
   const scoreSub=$('#kpis .kpi:last-child .kpi-sub');if(scoreSub)scoreSub.textContent=`${normLabel} · not a global optimum`;
@@ -204,7 +212,7 @@ function renderAll(){
 }
 function setPage(name){
   $$('.page').forEach(p=>p.classList.toggle('active',p.id===`page-${name}`));$$('#nav a').forEach(a=>a.classList.toggle('active',a.dataset.page===name));
-  const labels={overview:'Building performance, made legible.',explorer:'Six configurations, one design space.',evaluation:'A score you can inspect.',design:'Compare inputs and outcomes.',energy:'Thermal and electrical demand.',daylight:'Useful daylight and spatial coverage.',comfort:'Comfort is more than a mean.',materials:'Construction systems and their layers.',sensitivity:'A controlled comparison of three systems.',quality:'Know what the data can support.',data:'What is loaded, and what it enables.',comparison:'Compare the two assignments.',method:'Every result has a method.'};
+  const labels={overview:'Building performance, made legible.',explorer:'Six configurations, one design space.',candidate:'Prepare a candidate for the next run.',evaluation:'A score you can inspect.',design:'Compare inputs and outcomes.',energy:'Thermal and electrical demand.',daylight:'Useful daylight and spatial coverage.',comfort:'Comfort is more than a mean.',materials:'Construction systems and their layers.',sensitivity:'A controlled comparison of three systems.',quality:'Know what the data can support.',data:'What is loaded, and what it enables.',comparison:'Compare the two assignments.',method:'Every result has a method.'};
   $('#pageTitle').textContent=labels[name]||'Building performance';$('#crumb').textContent=`SIMULATION / ${name.toUpperCase()}`;window.scrollTo(0,0);
 }
 
@@ -248,6 +256,8 @@ document.addEventListener('DOMContentLoaded',()=>{
   const dataPage=$('#page-data');if(dataPage&&!$('#hourlyCharts')){const panels=document.createElement('div');panels.className='grid two';panels.innerHTML='<article class="card chart-card"><div class="card-head"><div><span class="eyebrow">HOURLY IMPORT</span><h3>Monthly energy from time series</h3></div></div><div id="hourlyCharts"></div></article><article class="card chart-card"><div class="card-head"><div><span class="eyebrow">RADIANCE SENSOR IMPORT</span><h3>Spatial daylight maps</h3></div></div><div id="sensorCharts"></div></article>';$('#analysisModules')?.after(panels);}
   const norm=$('#normalizationMode');if(norm){norm.value=state.normalization;norm.addEventListener('change',()=>{state.normalization=norm.value;safeSet('normalization',state.normalization);renderAll();});}
   $('#folderImport')?.addEventListener('change',e=>importDataFolder(e.target.files));
+  ['candOrientation','candWidth','candDepth','candConstruction','candShading','candSlat','candLoggia','candEnsemble'].forEach(id=>$('#'+id)?.addEventListener('change',renderCandidate));
+  $('#exportCandidate')?.addEventListener('click',()=>download('SIM_S07_Hypothesis.csv',csv([candidateData()],Object.keys(candidateData()))));
   $('#paretoY')?.addEventListener('change',renderDesign);
   $('#assemblySelect')?.addEventListener('change',renderAssembly);
   $('#downloadAssemblies')?.addEventListener('click',()=>download('SIM_Construction_Assemblies.csv',csv(state.constructions.assemblies,Object.keys(state.constructions.assemblies[0]||{}))));
