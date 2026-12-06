@@ -1,0 +1,8 @@
+[
+ {"id":"HPC01","field":"heizen_kWh_m2","name":"Heating demand","domain":"Energy","unit":"kWh/m²a","target":50,"direction":"min","weight":0.166667,"active":true,"ranking":true,"pareto":true,"source":"A2_Ergebnisse_final.csv"},
+ {"id":"HPC02","field":"licht_kWh_m2","name":"Lighting energy demand","domain":"Energy","unit":"kWh/m²a","target":10,"direction":"min","weight":0.166667,"active":true,"ranking":true,"pareto":true,"source":"A2_Ergebnisse_final.csv"},
+ {"id":"HPC03","field":"UDI_mittel","name":"Mean UDI 300–3000 lx","domain":"Daylight","unit":"%","target":50,"direction":"max","weight":0.166667,"active":true,"ranking":true,"pareto":true,"source":"A2_Ergebnisse_final.csv"},
+ {"id":"HPC04","field":"sDA_prozent","name":"sDA 300/50","domain":"Daylight","unit":"%","target":50,"direction":"max","weight":0.166667,"active":true,"ranking":true,"pareto":true,"source":"A2_Ergebnisse_final.csv"},
+ {"id":"HPC05","field":"komfort_20_26_prozent","name":"Operative temperature compliance, 20–26 °C","domain":"Thermal comfort","unit":"% occupied hours","target":95,"direction":"max","weight":0.166667,"active":true,"ranking":true,"pareto":true,"source":"A2_Ergebnisse_final.csv"},
+ {"id":"HPC06","field":"Kh_ueber_26C_DIN4108","name":"Overheating degree hours > 26 °C","domain":"Thermal comfort","unit":"Kh/a","target":0,"direction":"min","weight":0.166667,"active":true,"ranking":true,"pareto":true,"source":"A2_Ergebnisse_final.csv"}
+]

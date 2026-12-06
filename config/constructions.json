@@ -1,0 +1,39 @@
+{
+ "variants":[
+  {"id":"C00","name":"Reinforced concrete","wall":"AW01","partition":"IW01","slab":"D01","active":true},
+  {"id":"C01","name":"Limestone masonry","wall":"AW02","partition":"IW02","slab":"D01","active":false},
+  {"id":"C02","name":"Mass timber hybrid","wall":"AW03","partition":"IW01","slab":"D01","active":false},
+  {"id":"C03","name":"Timber-frame hybrid","wall":"AW04","partition":"IW01","slab":"D01","active":true},
+  {"id":"C04","name":"Mass timber","wall":"AW03","partition":"IW03","slab":"D02","active":false},
+  {"id":"C05","name":"Timber frame","wall":"AW04","partition":"IW04","slab":"D02","active":true}
+ ],
+ "assemblies":[
+  {"id":"AW01","type":"Exterior wall","name":"Reinforced concrete","thickness_mm":425,"u_value":0.167,"status":"Simulated","layers":[["Exterior render",10],["Mineral wool",200],["Reinforced concrete C25/30",200],["Interior render",15]]},
+  {"id":"AW02","type":"Exterior wall","name":"Limestone masonry","thickness_mm":400,"u_value":null,"u_value_range":[0.16,0.17],"status":"Planned only (U-value preliminary)","layers":[["Exterior render",10],["Mineral wool",200],["Limestone masonry",175],["Interior render",15]]},
+  {"id":"AW03","type":"Exterior wall","name":"Cross-laminated timber (CLT)","thickness_mm":345,"u_value":0.17,"status":"Planned only (U-value preliminary)","layers":[["Exterior render",10],["Wood fibre insulation",200],["Cross-laminated timber",120],["Gypsum fibre board",15]]},
+  {"id":"AW04","type":"Exterior wall","name":"Timber-frame wall","thickness_mm":320,"u_value":0.154,"status":"Simulated","layers":[["Exterior render",10],["Wood fibre insulation",80],["Timber studs + mineral wool (equivalent material)",200],["OSB",15],["Gypsum board",15]]},
+  {"id":"IW01","type":"Partition wall","name":"Reinforced concrete","thickness_mm":230,"status":"Simulated","layers":[["Interior render",15],["Reinforced concrete",200],["Interior render",15]]},
+  {"id":"IW02","type":"Partition wall","name":"Limestone masonry","thickness_mm":205,"status":"Planned only","layers":[["Interior render",15],["Limestone masonry",175],["Interior render",15]]},
+  {"id":"IW03","type":"Partition wall","name":"Cross-laminated timber","thickness_mm":200,"status":"Planned only","layers":[["Gypsum fibre board (2×15 mm)",30],["Cross-laminated timber",140],["Gypsum fibre board (2×15 mm)",30]]},
+  {"id":"IW04","type":"Partition wall","name":"Timber stud wall","thickness_mm":220,"status":"Simulated","layers":[["Gypsum board (2×15 mm)",30],["Timber studs + mineral wool",160],["Gypsum board (2×15 mm)",30]]},
+  {"id":"D01","type":"Floor / ceiling slab","name":"Reinforced concrete slab","thickness_mm":315,"status":"In current simulation export","layers":[]},
+  {"id":"D02","type":"Floor / ceiling slab","name":"CLT slab","thickness_mm":370,"status":"In current simulation export","layers":[]}
+ ],
+ "materials":[
+  {"name":"Exterior render","lambda":0.87,"density":1800,"cp":1000,"color":"#d5a676"},
+  {"name":"Mineral wool","lambda":0.035,"density":50,"cp":1030,"color":"#f0c95d"},
+  {"name":"Reinforced concrete C25/30","lambda":2.3,"density":2400,"cp":1000,"color":"#6e7c86"},
+  {"name":"Interior render","lambda":0.51,"density":1200,"cp":1000,"color":"#d7d2ca"},
+  {"name":"Wood fibre insulation","lambda":0.04,"density":160,"cp":2100,"color":"#b68b5f"},
+  {"name":"Timber studs + mineral wool (equivalent material)","lambda":0.048,"density":95,"cp":1450,"color":"#ac8150"},
+  {"name":"OSB","lambda":0.13,"density":650,"cp":1700,"color":"#c39a66"},
+  {"name":"Gypsum board","lambda":0.25,"density":850,"cp":1090,"color":"#e5e0d8"},
+  {"name":"Gypsum fibre board","lambda":0.32,"density":1150,"cp":1100,"color":"#c5c2bb"},
+  {"name":"Cross-laminated timber","lambda":0.13,"density":480,"cp":1600,"color":"#be9564"},
+  {"name":"Mineral fill","lambda":0.7,"density":1600,"cp":1000,"color":"#a59c8e"},
+  {"name":"Stone wool impact-sound insulation","lambda":0.035,"density":100,"cp":840,"color":"#ddc76d"},
+  {"name":"Cement screed","lambda":1.4,"density":2000,"cp":1000,"color":"#9b9b93"},
+  {"name":"Wood finish","lambda":0.15,"density":700,"cp":1600,"color":"#a77849"}
+ ],
+ "notes":["Exported thermal properties reflect the provided simulation assumptions; they are not independently verified manufacturer declarations.","The listed U-values for AW01 and AW04 are from the EnergyPlus export and include surface resistances. AW02 and AW03 values are preliminary planning values.","Whole-assembly heat capacity is not identical to dynamically effective thermal mass.","D01 and D02 are shown by thickness only because full layer details were not available in the supplied text.","Roof/ground slab were not given a separate thermal assembly for this representative mid-floor apartment. The geometric roof overhang may still act as shading."]
+}
