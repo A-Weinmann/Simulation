@@ -1,23 +1,23 @@
 {
  "variants":[
-  {"id":"C00","name":"Reinforced concrete","wall":"AW01","partition":"IW01","slab":"D01","active":true},
-  {"id":"C01","name":"Limestone masonry","wall":"AW02","partition":"IW02","slab":"D01","active":false},
-  {"id":"C02","name":"Mass timber hybrid","wall":"AW03","partition":"IW01","slab":"D01","active":false},
-  {"id":"C03","name":"Timber-frame hybrid","wall":"AW04","partition":"IW01","slab":"D01","active":true},
-  {"id":"C04","name":"Mass timber","wall":"AW03","partition":"IW03","slab":"D02","active":false},
-  {"id":"C05","name":"Timber frame","wall":"AW04","partition":"IW04","slab":"D02","active":true}
+  {"id":"C00","name":"Reinforced concrete","wall":"AW01","partition":"IW01","slab":"D01","active":true,"used_in":["S01","S04"],"additional_mass":"10 m² of IW01 (concrete partition)"},
+  {"id":"C01","name":"Limestone masonry","wall":"AW02","partition":"IW02","slab":"D01","active":false,"used_in":[],"additional_mass":null},
+  {"id":"C02","name":"Mass timber hybrid","wall":"AW03","partition":"IW01","slab":"D01","active":false,"used_in":[],"additional_mass":null},
+  {"id":"C03","name":"Timber-frame hybrid","wall":"AW04","partition":"IW01","slab":"D01","active":true,"used_in":["S02","S05"],"additional_mass":"10 m² of IW01 (concrete partition)"},
+  {"id":"C04","name":"Mass timber","wall":"AW03","partition":"IW03","slab":"D02","active":false,"used_in":[],"additional_mass":null},
+  {"id":"C05","name":"Timber frame","wall":"AW04","partition":"IW04","slab":"D02","active":true,"used_in":["S03","S06"],"additional_mass":"10 m² of IW04 (timber-stud partition)"}
  ],
  "assemblies":[
-  {"id":"AW01","type":"Exterior wall","name":"Reinforced concrete","thickness_mm":425,"u_value":0.167,"status":"Simulated","layers":[["Exterior render",10],["Mineral wool",200],["Reinforced concrete C25/30",200],["Interior render",15]]},
+  {"id":"AW01","type":"Exterior wall","name":"Reinforced concrete","thickness_mm":425,"u_value":0.167,"heat_capacity_kj_m2k":526.3,"status":"Simulated · EnergyPlus export","layers":[["Exterior render",10],["Mineral wool",200],["Reinforced concrete C25/30",200],["Interior render",15]]},
   {"id":"AW02","type":"Exterior wall","name":"Limestone masonry","thickness_mm":400,"u_value":null,"u_value_range":[0.16,0.17],"status":"Planned only (U-value preliminary)","layers":[["Exterior render",10],["Mineral wool",200],["Limestone masonry",175],["Interior render",15]]},
   {"id":"AW03","type":"Exterior wall","name":"Cross-laminated timber (CLT)","thickness_mm":345,"u_value":0.17,"status":"Planned only (U-value preliminary)","layers":[["Exterior render",10],["Wood fibre insulation",200],["Cross-laminated timber",120],["Gypsum fibre board",15]]},
-  {"id":"AW04","type":"Exterior wall","name":"Timber-frame wall","thickness_mm":320,"u_value":0.154,"status":"Simulated","layers":[["Exterior render",10],["Wood fibre insulation",80],["Timber studs + mineral wool (equivalent material)",200],["OSB",15],["Gypsum board",15]]},
-  {"id":"IW01","type":"Partition wall","name":"Reinforced concrete","thickness_mm":230,"status":"Simulated","layers":[["Interior render",15],["Reinforced concrete",200],["Interior render",15]]},
+  {"id":"AW04","type":"Exterior wall","name":"Timber-frame wall","thickness_mm":320,"u_value":0.154,"heat_capacity_kj_m2k":102.9,"status":"Simulated · EnergyPlus export","layers":[["Exterior render",10],["Wood fibre insulation",80],["Timber studs + mineral wool (equivalent material)",200],["OSB",15],["Gypsum board",15]]},
+  {"id":"IW01","type":"Partition wall","name":"Reinforced concrete","thickness_mm":230,"heat_capacity_kj_m2k":516,"status":"Simulated · EnergyPlus export","layers":[["Interior render",15],["Reinforced concrete",200],["Interior render",15]]},
   {"id":"IW02","type":"Partition wall","name":"Limestone masonry","thickness_mm":205,"status":"Planned only","layers":[["Interior render",15],["Limestone masonry",175],["Interior render",15]]},
   {"id":"IW03","type":"Partition wall","name":"Cross-laminated timber","thickness_mm":200,"status":"Planned only","layers":[["Gypsum fibre board (2×15 mm)",30],["Cross-laminated timber",140],["Gypsum fibre board (2×15 mm)",30]]},
-  {"id":"IW04","type":"Partition wall","name":"Timber stud wall","thickness_mm":220,"status":"Simulated","layers":[["Gypsum board (2×15 mm)",30],["Timber studs + mineral wool",160],["Gypsum board (2×15 mm)",30]]},
-  {"id":"D01","type":"Floor / ceiling slab","name":"Reinforced concrete slab","thickness_mm":315,"status":"In current simulation export","layers":[]},
-  {"id":"D02","type":"Floor / ceiling slab","name":"CLT slab","thickness_mm":370,"status":"In current simulation export","layers":[]}
+  {"id":"IW04","type":"Partition wall","name":"Timber stud wall","thickness_mm":220,"heat_capacity_kj_m2k":77.6,"status":"Simulated · EnergyPlus export","layers":[["Gypsum board (2×15 mm)",30],["Timber studs + mineral wool",160],["Gypsum board (2×15 mm)",30]]},
+  {"id":"D01","type":"Floor / ceiling slab","name":"Reinforced concrete slab","thickness_mm":315,"heat_capacity_kj_m2k":631.7,"status":"In current simulation export · layer details unavailable","layers":[]},
+  {"id":"D02","type":"Floor / ceiling slab","name":"CLT slab","thickness_mm":370,"heat_capacity_kj_m2k":422.6,"status":"In current simulation export · layer details unavailable","layers":[]}
  ],
  "materials":[
   {"name":"Exterior render","lambda":0.87,"density":1800,"cp":1000,"color":"#d5a676"},

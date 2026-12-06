@@ -20,9 +20,14 @@ No cloud account, network access, package installation, or third-party Python li
 - Discipline weight profiles and custom weights
 - Seeded 2,000-sample ranking robustness analysis across domain weights
 - Pareto dominance across active HPCs
-- Energy, daylight and thermal comfort summary plots
+- Separate thermal energy, electrical lighting demand, daylight and thermal-comfort pages
+- Parallel-coordinate and scatterplot-matrix views, selectable-axis Pareto comparison and custom charts
+- HPC normalization choices, contribution breakdown, ranking robustness and weight-space views
 - Construction variant mapping, wall layer drawings and exported material properties
 - Separate free-running C00/C03/C05 material sensitivity study
+- A1 reference versus updated A2 S01 comparison with an explicit comparability caveat
+- Folder import with file inventory; schema-matched hourly and sensor CSVs produce monthly energy bars and non-interpolated spatial point maps
+- THA-inspired rose/charcoal color scheme with system-aware light/dark mode and a manual toggle
 - Data-quality and provenance report
 - CSV results import, browser-local persistence and CSV downloads
 - Custom two-axis chart builder
@@ -35,7 +40,7 @@ The app uses standard HTML, CSS, JavaScript and Python's built-in HTTP server. C
 
 `data/raw/results/A2_Ergebnisse_final.csv` is the available current result source (semicolon separated). It has six heated main scenarios, one active-cooling reference and three free-running material-study rows. The scenario/HPC settings and construction assumptions are editable JSON under `config/`.
 
-The construction layer and material values shown in `config/constructions.json` were transcribed from the user-provided summary. Full `Aufbauten_Schichten.csv`, `Aufbauten_Uebersicht.csv`, hourly result series, Radiance sensor grids, EPW weather archive and schedules could not be copied into this workspace during this run because the Library download endpoint failed DNS resolution. The app marks analyses that need those files as unavailable. Import the corresponding CSVs as they become available; annual aggregates are not used to invent hourly or spatial data.
+The construction layer and material values shown in `config/constructions.json` were transcribed from the user-provided summary. The full A2 archive, EPW archive and Grasshopper v31 reference are identified in the project Library, but their contents have not yet been staged in this application folder. The app therefore distinguishes confirmed annual summaries from source files still to import. Select an extracted project folder to inventory files and load the annual summary; CSVs matching the hourly or sensor schemas below also populate the corresponding views.
 
 ## Configuration and extension
 
@@ -43,7 +48,10 @@ The construction layer and material values shown in `config/constructions.json` 
 - Add or change an HPC in `config/hpcs.json`. `field` must match a result CSV column.
 - Add assemblies and materials to `config/constructions.json`.
 - Import a replacement semicolon or comma separated results CSV with the header row. The browser maps columns by their names and keeps the selected results in that browser's local storage.
-- Edit `app/app.js` to add new metric calculations, visual components or presentation slides. Keep parsing/calculation separate from SVG rendering where possible.
+- `app/app.js` contains core parsing, scoring and SVG helpers. `app/enhancements.js` adds the expanded analysis pages, folder inventory, auxiliary CSV parsers, charts, theme handling and visual presentation slides.
+- Hourly CSV schema: `run,timestamp,operative_C,heating_kWh_m2,lighting_kWh_m2`. Monthly energy charts sum imported interval values by calendar month.
+- Sensor CSV schema: `run,x_m,y_m,UDI_pct,DA_pct`. Sensor maps display measured coordinates only and never interpolate empty space.
+- The A1/A2 view uses the prior A1 dashboard's baseline values. Validate those figures against the final A1 export before formal publication.
 
 ## Method notes
 
@@ -57,9 +65,9 @@ The construction layer and material values shown in `config/constructions.json` 
 
 ## Known limitations in this build
 
-- ZIP extraction and automatic schema mapping are not implemented in the browser. Extract archives first and import a CSV.
-- The result import accepts one summary CSV at a time; it does not yet merge multiple time-series files.
-- No hourly series, spatial sensor data, occupancy schedules or weather file were accessible, so no derived hourly, spatial, occupancy or weather visuals are displayed.
+- ZIP extraction is not implemented in the browser. Extract archives first and select the extracted folder.
+- Hourly energy and sensor rows are imported when their header columns match the documented schemas. EPW parsing, occupancy schedules, adaptive filtering, hot/cold-week selection, duration curves and timestamped operative-temperature profiles are not implemented yet.
+- Hourly and sensor archives are expected in the Library but have not yet been imported here. The corresponding views remain empty until their CSV files are selected.
 - D01 and D02 have total thicknesses only; their layer details were not available in the supplied text.
 - AW02 U-value is represented as a preliminary range; AW03 is a preliminary estimate. AW01/AW04 export values are displayed as supplied.
 - Grasshopper v31 file linkage to the exported result table is not independently verified.
@@ -68,13 +76,13 @@ The construction layer and material values shown in `config/constructions.json` 
 
 ```text
 SIM_BuildingPerformancePlatform/
-|-- START.bat
-|-- SETUP.bat
-|-- README.md
-|-- serve.py
-|-- app/                 # browser interface and visualization code
-|-- config/              # editable scenarios, HPCs, assemblies/materials
-|-- data/raw/results/    # current result summary
-|-- docs/                # inventory and developer notes
-|-- exports/             # suggested destination for exported files
+├── START.bat
+├── SETUP.bat
+├── README.md
+├── serve.py
+├── app/                 # browser interface and visualization code
+├── config/              # editable scenarios, HPCs, assemblies/materials
+├── data/raw/results/    # current result summary
+├── docs/                # inventory and developer notes
+└── exports/             # suggested destination for exported files
 ```
