@@ -68,7 +68,7 @@ The construction layer and material values shown in `config/constructions.json` 
 - Pareto dominance is a weak dominance check across all active HPCs.
 - Classical TOPSIS ranks simulated rows using vector normalization, configured weights, observed positive/negative ideals and Euclidean distances. A separate target-based TOPSIS option is labeled as a modified method.
 - S07 is a proposed design input set, not a computed performance optimum. The browser app does not run EnergyPlus or Radiance; simulation and validation happen after Grasshopper runs and result import.
-- Candidate domains and parameter groups are defined in `config/optimization.json`. Room width and depth remain coupled to the documented 21 m� apartment area. Block spacing is not configured because it was not present in the supplied scenarios.
+- Candidate domains and parameter groups are defined in `config/optimization.json`. Room width and depth remain coupled to the documented 21 m² apartment area. Block spacing is not configured because it was not present in the supplied scenarios.
 
 ## Known limitations in this build
 
@@ -83,14 +83,29 @@ The construction layer and material values shown in `config/constructions.json` 
 
 ```text
 SIM_BuildingPerformancePlatform/
-��� START.bat
-��� SETUP.bat
-��� README.md
-��� serve.py
-��� app/                 # browser interface and visualization code
-��� config/              # editable scenarios, HPCs, assemblies/materials
-��� data/raw/results/    # current result summary
-��� docs/                # inventory and developer notes
-��� exports/             # suggested destination for exported files
+├── START.bat
+├── SETUP.bat
+├── README.md
+├── serve.py
+├── app/                 # browser interface and visualization code
+├── config/              # editable scenarios, HPCs, assemblies/materials
+├── data/raw/results/    # current result summary
+├── docs/                # inventory and developer notes
+└── exports/             # suggested destination for exported files
 ```
 
+### Open the offline version
+
+Open `SIM_Offline.html` in your browser. The generated page includes the annual CSV,
+configurations, styles and scripts. It does not need a local server or a network connection.
+To regenerate it from this source, run `node build-offline.js`.
+
+Use the scenario buttons to highlight several runs. “Selected scenarios” hides other
+runs in the views while keeping the calculation population fixed. The Scenario Explorer
+shows the selected designs side by side. The Design Optimization page shows the observed
+S07 reference, its sources and the TOPSIS distances.
+
+For spatial views, import CSV files with `run,x_m,y_m,UDI_pct,DA_pct`.
+Temperature and profile views read `run,timestamp` plus the relevant columns:
+`operative_C,outdoor_C,occupancy_frac,sleep_frac,lighting_frac`.
+Supply timestamps with an explicit UTC offset and schedule values as fractions from 0 to 1.
