@@ -5,7 +5,7 @@ const path = require('node:path');
 
 const sourcePath = path.join(__dirname, '..', 'app', 'app.js');
 const source = fs.readFileSync(sourcePath, 'utf8') +
-  '\n;globalThis.__api={parseCSV,FALLBACK_CSV,mainRows,matRows,utility,scored,pareto,state,DEFAULT_HPCS};';
+  '\n;globalThis.__api={parseCSV,FALLBACK_CSV,mainRows,matRows,utility,scored,pareto,mergeResultRows,state,DEFAULT_HPCS};';
 const context = {
   console,
   document: { addEventListener() {} },
@@ -33,6 +33,13 @@ assert.equal(constructions.assemblies.length, 10, 'material library has four ext
 assert.equal(api.utility(api.mainRows()[0], api.DEFAULT_HPCS[0]), 1, 'target utility caps a better-than-target minimum');
 assert.ok(api.scored().every(row => row.complete && Number.isFinite(row.score)), 'complete main rows receive finite scores');
 assert.ok(api.pareto().some(row => !row.dominated), 'Pareto procedure identifies a non-dominated alternative');
+assert.equal(api.DEFAULT_HPCS.find(h => h.id === 'HPC06').target, null, 'overheating ideal is not treated as a binding threshold');
+api.state.scenarios.push({id:'S07',study:'main'});
+api.state.rows.push({...api.mainRows()[0],name:'SIM_S07_F',szenario_info:'S07'});
+assert.ok(api.mainRows().some(row => row.id === 'S07'), 'a newly configured, actually imported scenario is registered dynamically');
+api.state.scenarios.pop();api.state.rows.pop();
+const appended=api.mergeResultRows(api.state.rows,[{name:'SIM_S07_F',szenario_info:'S07',heizen_kWh_m2:20}]);
+assert.equal(appended.length,11,'importing only S07 preserves all original result rows and appends the new result');
 
 const changed = api.mainRows().map(row => ({ ...row }));
 changed[0].UDI_mittel = '';
@@ -40,3 +47,4 @@ api.state.rows = api.state.rows.map(row => row.name === changed[0].name ? change
 assert.equal(api.scored().find(row => row.id === 'S01').complete, false, 'missing active criteria are not silently scored');
 
 console.log('SIM smoke tests passed: parse, grouping, target utility, scoring completeness and Pareto selection.');
+

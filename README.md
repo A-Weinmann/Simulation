@@ -26,7 +26,8 @@ No cloud account, network access, package installation, or third-party Python li
 - Construction variant mapping, wall layer drawings and exported material properties
 - Separate free-running C00/C03/C05 material sensitivity study
 - A1 reference versus updated A2 S01 comparison with an explicit comparability caveat
-- Editable S07 hypothesis builder and CSV handoff; the unsimulated candidate is excluded from all result plots and rankings
+- S07 design-optimization workflow: TOPSIS, Pareto analysis, two-parent selection, grouped crossover, constrained mutation, generation register and CSV/JSON handoff
+- Proposed designs receive no predicted HPC or fitness values; an imported actual simulation is required before they enter the shared charts and rankings
 - Folder import with file inventory; schema-matched hourly and sensor CSVs produce monthly energy bars and non-interpolated spatial point maps
 - THA-inspired rose/charcoal color scheme with system-aware light/dark mode and a manual toggle
 - Full-screen chart and result-card view: double-click a plot or table, or use its Expand button; return with Back or Escape
@@ -59,13 +60,15 @@ The construction layer and material values shown in `config/constructions.json` 
 
 ## Method notes
 
-- The default ranking is restricted to SIM_S01_F through SIM_S06_F.
+- Generation 0 is S01-S06. Result rows are matched dynamically against configured scenarios, so an imported simulated candidate can join the complete population.
 - Discipline weights start at one third each; two active criteria within a discipline split that domain weight equally.
-- Max criteria use `min(value / target, 1)`. Positive-target min criteria use `min(target / value, 1)`. A zero target for overheating uses `exp(-value / 10 Kh/a)`; 10 Kh/a is an explicit scale assumption that can be changed in `app/app.js`.
+- Max criteria use `min(value / target, 1)`. Positive-target min criteria use `min(target / value, 1)`. Overheating has no binding threshold; its MCDA utility uses `exp(-value / 10 Kh/a)`, an explicit scale assumption. HPC thresholds and theoretical ideal references are stored separately.
 - Weight robustness uses 2,000 uniform Dirichlet(1,1,1) domain-weight samples with seed 20261206. Top-rank frequency is only stability over that selected weight space.
 - Missing values are not interpreted as zero; incomplete scenarios do not receive a score.
 - Pareto dominance is a weak dominance check across all active HPCs.
-- The ranking selects among the scenarios provided; it does not identify a global optimum.
+- Classical TOPSIS ranks simulated rows using vector normalization, configured weights, observed positive/negative ideals and Euclidean distances. A separate target-based TOPSIS option is labeled as a modified method.
+- S07 is a proposed design input set, not a computed performance optimum. The browser app does not run EnergyPlus or Radiance; simulation and validation happen after Grasshopper runs and result import.
+- Candidate domains and parameter groups are defined in `config/optimization.json`. Room width and depth remain coupled to the documented 21 m� apartment area. Block spacing is not configured because it was not present in the supplied scenarios.
 
 ## Known limitations in this build
 
@@ -80,13 +83,14 @@ The construction layer and material values shown in `config/constructions.json` 
 
 ```text
 SIM_BuildingPerformancePlatform/
-├── START.bat
-├── SETUP.bat
-├── README.md
-├── serve.py
-├── app/                 # browser interface and visualization code
-├── config/              # editable scenarios, HPCs, assemblies/materials
-├── data/raw/results/    # current result summary
-├── docs/                # inventory and developer notes
-└── exports/             # suggested destination for exported files
+��� START.bat
+��� SETUP.bat
+��� README.md
+��� serve.py
+��� app/                 # browser interface and visualization code
+��� config/              # editable scenarios, HPCs, assemblies/materials
+��� data/raw/results/    # current result summary
+��� docs/                # inventory and developer notes
+��� exports/             # suggested destination for exported files
 ```
+

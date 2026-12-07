@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "apartmentAreaM2": 21,
+  "initialPopulation": ["S01", "S02", "S03", "S04", "S05", "S06"],
+  "candidatePrefix": "S",
+  "firstCandidateNumber": 7,
+  "allowed": {
+    "orientation": [90, 135, 160, 180, 225, 270],
+    "width": [3, 3.5, 4.2],
+    "depth": [7, 6, 5],
+    "construction": ["C00", "C01", "C02", "C03", "C04", "C05"],
+    "shading": ["Radiation-dependent", "Louvers", "Seasonal", "None"],
+    "slatAngle": [30, 45, 60],
+    "loggia": [0.3, 1.2],
+    "ensemble": ["5�6", "6�4", "8�3", "8�4"]
+  },
+  "constructionVariants": [
+    {"id":"C00","building":"Concrete","wall":"AW01","partition":"IW01","slab":"D01","assembly":"AW01 / IW01 / D01"},
+    {"id":"C01","building":"Masonry","wall":"AW02","partition":"IW02","slab":"D01","assembly":"AW02 / IW02 / D01"},
+    {"id":"C02","building":"Hybrid","wall":"AW03","partition":"IW01","slab":"D01","assembly":"AW03 / IW01 / D01"},
+    {"id":"C03","building":"Hybrid","wall":"AW04","partition":"IW01","slab":"D01","assembly":"AW04 / IW01 / D01"},
+    {"id":"C04","building":"Timber","wall":"AW03","partition":"IW03","slab":"D02","assembly":"AW03 / IW03 / D02"},
+    {"id":"C05","building":"Timber","wall":"AW04","partition":"IW04","slab":"D02","assembly":"AW04 / IW04 / D02"}
+  ],
+  "groups": [
+    {"id":"orientation","label":"Orientation","fields":["orientation"]},
+    {"id":"geometry","label":"Room geometry","fields":["width","depth"]},
+    {"id":"construction","label":"Construction system","fields":["building","construction"]},
+    {"id":"shading","label":"Shading system and louver angle","fields":["shading","slatAngle"]},
+    {"id":"loggia","label":"Loggia depth","fields":["loggia"]},
+    {"id":"ensemble","label":"Building ensemble","fields":["ensemble"]}
+  ],
+  "notes": [
+    "Room dimensions use the documented 21 m� reference apartment and must satisfy width � depth = 21 m�.",
+    "Block spacing is not present in the supplied scenario input data and is therefore not a mutable design variable.",
+    "The allowed domains are limited to values documented in S01-S06 except the construction variants explicitly agreed in the construction library.",
+    "This configuration supports proposal generation only; it does not run EnergyPlus or Radiance."
+  ]
+}
+
