@@ -4,6 +4,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 
 const root = __dirname;
+require("./build.js")();
 const read = file => fs.readFileSync(path.join(root, file), "utf8");
 const sources = [
   "data/raw/results/A2_Ergebnisse_final.csv",

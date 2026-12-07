@@ -1,5 +1,6 @@
+// Generated from src/scenario-charts.ts by build.js.
 /* One scenario selection for every view. Ranking and axis domains retain their full population. */
-const scenarioSelection = {
+const scenarioSelection                                              = {
   ids: new Set(),
   selectedOnly: false
 };
@@ -18,7 +19,7 @@ function selectableScenarios() {
   return mainRows().map(r => r.id);
 }
 
-function scenarioToggle(id) {
+function scenarioToggle(id        ) {
   if (!selectableScenarios().includes(id)) return;
   const ids = scenarioSelection.ids;
   if (ids.has(id)) ids.delete(id);
@@ -27,7 +28,7 @@ function scenarioToggle(id) {
   updateScenarioViews();
 }
 
-function plotButton(id) {
+function plotButton(id        ) {
   return '<button type="button" class="scenario-pick" data-plot-toggle="' + esc(id) +
     '" aria-pressed="false"><i style="background:' + color(id) + '"></i>' + esc(id) + '</button>';
 }
@@ -65,18 +66,19 @@ function updateScenarioViews() {
     button.setAttribute('aria-pressed', String(active));
   });
   document.querySelectorAll('[data-plot-scenario]').forEach(mark => {
-    const keys = mark.dataset.plotScenario.split(' ');
+    const keys = mark.dataset.plotScenario.split(' ').filter(Boolean);
     const applies = keys.some(id => available.includes(id));
     const active = keys.some(id => ids.has(id));
     mark.classList.toggle('plot-mark-active', active);
     mark.classList.toggle('plot-mark-muted', applies && ids.size > 0 && !active);
-    mark.classList.toggle('plot-mark-hidden', applies && selectedOnly && !active);
+    mark.classList.toggle('plot-mark-hidden', selectedOnly && !active && (applies || keys.some(id => /^S\d+$/.test(id))));
     if (mark.hasAttribute('aria-pressed')) mark.setAttribute('aria-pressed', String(active));
   });
   renderSelectedComparison(available.filter(id => ids.has(id)));
+  refreshPlotVisibility();
 }
 
-function renderSelectedComparison(ids) {
+function renderSelectedComparison(ids          ) {
   const panel = document.querySelector('#selectedComparison');
   if (!panel) return;
   const scenarios = ids.map(id => state.scenarios.find(s => s.id === id)).filter(Boolean);
@@ -112,6 +114,7 @@ document.addEventListener('DOMContentLoaded', () => {
     '<option value="selected">Selected scenarios</option></select>' +
     '<div id="scenarioChoices" class="scenario-legend"></div>' +
     '<button type="button" id="clearScenarioChoices" class="text-button">Clear selection</button></section>');
+  initPlotSettings({read: safeGet, write: safeSet});
   document.querySelector('#pairComparisonPanel')?.insertAdjacentHTML('beforebegin',
     '<article class="card table-card selected-comparison"><div class="card-head">' +
     '<h3>Selected scenarios side by side</h3></div><div class="table-scroll" id="selectedComparison"></div></article>');
@@ -147,26 +150,29 @@ document.addEventListener('DOMContentLoaded', () => {
   updateScenarioViews();
 });
 
-function scenarioOf(run) {
+function scenarioOf(run         ) {
   return String(run).match(/(?:^|[^A-Z0-9])([SC]\d{2})(?=$|[^A-Z0-9])/i)?.[1].toUpperCase() || String(run);
 }
 
-function numericValue(row, key) {
+function numericValue(row                         , key        )                {
   const value = row[key];
   return value == null || value === '' || !Number.isFinite(Number(value)) ? null : Number(value);
 }
 
-function detailCard(page, id, heading, controls = '') {
+function detailCard(page        , id        , heading        , controls = '') {
   document.getElementById('page-' + page)?.insertAdjacentHTML('beforeend',
     '<article class="card chart-card detail-chart"><div class="card-head"><h3>' + heading +
     '</h3>' + controls + '</div><div id="' + id + '"></div></article>');
 }
 
-function emptyDetail(id, message) {
+function emptyDetail(id        , message        , availability                    = 'missing') {
+  setChartAvailability(id, availability);
   document.getElementById(id).innerHTML = '<div class="empty-state">' + esc(message) + '</div>';
 }
 
-function timePlot(series, {xLabel, unit, domain, tick, fixedY} = {}) {
+                                                                                                            
+                                                                                                                                                
+function timePlot(series              , {xLabel, unit, domain, tick, fixedY}                 ) {
   const points = series.flatMap(s => s.points);
   if (!points.length) return '<div class="empty-state">No matching values for this period.</div>';
   const W = 680, H = 275, L = 65, R = 22, T = 18, B = 53;
@@ -214,7 +220,8 @@ function renderSpatialComparison() {
   const all=[...groups.values()].flat();
   const [xmin,xmax,ymin,ymax]=all.reduce(([xl,xh,yl,yh],p)=>[Math.min(xl,p.x),Math.max(xh,p.x),Math.min(yl,p.y),Math.max(yh,p.y)],[Infinity,-Infinity,Infinity,-Infinity]);
   const span=Math.max(1,xmax-xmin,ymax-ymin);
-  const hue=v=>'hsl('+Math.round(v*1.2)+' 68% 46%)';
+  const hue = (value        ) => 'color-mix(in srgb, ' + seriesColor(0) + ' ' + (15 + value * 0.85) + '%, var(--paper))';
+  setChartAvailability('spatialComparison', 'available');
   document.getElementById('spatialComparison').innerHTML='<div class="scenario-chart-pair">'+
     [...groups].map(([run,points])=>'<div class="spatial-panel" data-plot-scenario="'+esc(scenarioOf(run))+'"><h4>'+esc(run)+'</h4>'+
       '<div class="chart-wrap"><svg viewBox="0 0 300 290" role="img" aria-label="'+esc(run+' sensor map')+'">'+
@@ -224,7 +231,7 @@ function renderSpatialComparison() {
     '</div><p class="footnote">Shared color scale and coordinate scale. Points represent actual sensors.</p><div class="legend">'+
     [0,25,50,75,100].map(v=>'<span><i style="background:'+hue(v)+'"></i>'+v+'%</span>').join('')+'</div>';
   if (!depth) {
-    emptyDetail('daylightDepth','Choose the sensor coordinate that runs away from the façade.');
+    emptyDetail('daylightDepth','Choose the sensor coordinate that runs away from the façade.', 'configure');
     return;
   }
   const series=[...groups].map(([run,points])=>{
@@ -237,6 +244,7 @@ function renderSpatialComparison() {
     const id=scenarioOf(run);
     return {id,name:run,color:color(id),points:[...bins].sort((a,b)=>a[0]-b[0]).map(([m,b])=>[m,b.sum/b.count])};
   });
+  setChartAvailability('daylightDepth', 'available');
   document.getElementById('daylightDepth').innerHTML=timePlot(series,{
     xLabel:depth+' coordinate (m) · 0.5 m bins',unit:metric==='UDI_pct'?'Mean UDI (%)':'Mean DA (%)',fixedY:[0,100]
   });
@@ -262,7 +270,9 @@ function renderTimeComparison() {
     const id=scenarioOf(run);
     return {id,name:run+' · '+label,color:color(id),dashed,points:[...months].sort((a,b)=>a[0]-b[0])};
   }));
-  document.getElementById('monthlyEnergy').innerHTML=monthlySeries.some(s=>s.points.length)
+  const hasMonthly = monthlySeries.some(s=>s.points.length);
+  setChartAvailability('monthlyEnergy', hasMonthly ? 'available' : 'missing');
+  document.getElementById('monthlyEnergy').innerHTML=hasMonthly
     ? timePlot(monthlySeries,{unit:'Monthly energy (kWh/m²)',xLabel:'Month · UTC',tick:t=>new Date(t).toISOString().slice(0,7)})
     : '<div class="empty-state">Import interval heating_kWh_m2 or lighting_kWh_m2 with run and timestamp.</div>';
   const day=86400000;
@@ -277,7 +287,9 @@ function renderTimeComparison() {
       emptyDetail(id,id==='temperatureWeeks'?'Import run, timestamp, operative_C and optional outdoor_C.':'Import run, timestamp and schedule fractions occupancy_frac, sleep_frac or lighting_frac (0–1).');
       continue;
     }
-    document.getElementById(id).innerHTML=weeks.map(([season,field])=>{
+    setChartAvailability(id, 'configure');
+    const host = document.getElementById(id);
+    host.innerHTML=weeks.map(([season,field])=>{
       const dates=relevant.map(row=>row._date).sort((a,b)=>a-b);
       const preferred=dates.find(d=>season==='Summer'?d.getMonth()===6:d.getMonth()===0);
       if(!field.value && (preferred||season!=='Summer'))field.value=(preferred||dates[0]).toISOString().slice(0,10);
@@ -296,6 +308,7 @@ function renderTimeComparison() {
         fixedY:id==='occupancyProfiles'?[0,100]:undefined
       });
     }).join('');
+    if (host.querySelector('svg')) setChartAvailability(id, 'available');
   }
 }
 

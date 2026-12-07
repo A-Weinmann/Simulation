@@ -109,3 +109,18 @@ For spatial views, import CSV files with `run,x_m,y_m,UDI_pct,DA_pct`.
 Temperature and profile views read `run,timestamp` plus the relevant columns:
 `operative_C,outdoor_C,occupancy_frac,sleep_frac,lighting_frac`.
 Supply timestamps with an explicit UTC offset and schedule values as fractions from 0 to 1.
+
+### TypeScript and chart display settings
+
+The browser source is in `src/`. The `app/*.js` files are generated browser
+scripts and are checked in so the local server can start without a build.
+Run `node build.js` with Node.js 24+ after editing TypeScript. The build strips
+type annotations and preserves the existing script load order. It does not
+perform a full project type check. `node build-offline.js` also builds the
+scripts before packaging a self-contained HTML file.
+
+The chart toolbar contains the global scenario selection and the toggle for
+charts without data. Display settings contains the theme, palette and chart
+categories. The browser remembers display preferences when local storage is
+available. Missing-data charts default to hidden. Charts that need a setting,
+such as the depth axis, remain accessible if their source data is present.

@@ -1,3 +1,4 @@
+// Generated from src/enhancements.ts by build.js.
 /* Modular extensions for the scientific analysis interface. */
 const EXTRA_SOURCE_FILES = [
   {path:'A2_Datenpaket_Adrian.zip', category:'Simulation data archive', state:'Available in Library · import extracted folder'},
@@ -15,7 +16,7 @@ function svgWrappedLabel(text,x,y,maxChars=14,anchor='middle',className='axis-la
   const words=String(text).split(/\s+/).flatMap(word=>{if(word.length<=maxChars)return[word];if(word.includes('-'))return word.split('-').map((part,i,a)=>i<a.length-1?`${part}-`:part);return word.match(new RegExp(`.{1,${maxChars}}`,'g'));}),lines=[];let line='';for(const word of words){if(line&&`${line} ${word}`.length>maxChars){lines.push(line);line=word;}else line=line?`${line} ${word}`:word;}if(line)lines.push(line);
   const first=y-(lines.length-1)*5;return `<text class="${className}" text-anchor="${anchor}" x="${x}" y="${first}">${lines.map((part,i)=>`<tspan x="${x}" dy="${i?11:0}">${esc(part)}</tspan>`).join('')}</text>`;
 }
-function setFocusScenario(id){state.focus=id;const s=$('#focusScenario');if(s)s.value=id;renderAll();}
+function setFocusScenario(id        ){state.focus=id;const s=$('#focusScenario');if(s)s.value=id;renderAll();}
 function enhancedParallelChart(id, rows, dimensions) {
   const el=document.getElementById(id);
   if(!el)return;
@@ -269,7 +270,6 @@ async function importDataFolder(files){
   alert(`${all.length} files indexed. ${resultCandidate?'Annual results loaded.':'No annual results CSV detected.'} ${importedHourly.length?`${importedHourly.length} hourly rows parsed.`:'No matching hourly schema detected.'} ${importedSensors.length?`${importedSensors.length} sensor rows parsed.`:'No matching sensor schema detected.'}`);
 }
 
-function applyTheme(dark){document.body.classList.toggle('theme-dark',dark);safeSet('dark',String(dark));const b=$('#themeBtn');if(b){b.textContent=dark?'☼':'◐';b.title=dark?'Switch to light mode':'Switch to dark mode';b.setAttribute('aria-label',b.title);}}
 if(safeGet('dark')==='true'||(safeGet('dark')===null&&window.matchMedia?.('(prefers-color-scheme: dark)').matches))document.body.classList.add('theme-dark');
 document.addEventListener('DOMContentLoaded',()=>{
   importedInventory=JSON.parse(safeGet('datasetInventory')||'[]');
@@ -287,7 +287,6 @@ document.addEventListener('DOMContentLoaded',()=>{
   $('#matDeltaField')?.addEventListener('change',()=>{renderMaterialDelta();window.refreshScenarioHighlights?.();});
   $('#settingsBtn')?.addEventListener('click',()=>{location.hash='evaluation';setTimeout(()=>$('#weightsPanel')?.scrollIntoView({behavior:'smooth'}),30);});
   document.addEventListener('change',e=>{if(e.target?.id==='fileImport'&&e.target.files?.length){e.stopImmediatePropagation();const fs=Array.from(e.target.files);if(fs.some(f=>!f.name.toLowerCase().endsWith('.csv')))importFile(fs[0]);else importDataFolder(fs);}},true);
-  document.addEventListener('click',e=>{if(e.target?.closest('#themeBtn')){e.stopImmediatePropagation();applyTheme(!document.body.classList.contains('theme-dark'));}},true);
 });
 
 const visualSlides=[
@@ -332,7 +331,7 @@ function closeExpandedCard(){
   const focus=expandedFocus;expandedCard=null;expandedPlaceholder=null;expandedFocus=null;expandedOverlay=null;focus?.focus();
 }
 function openExpandedCard(card,focusTarget){
-  if(!card||expandedCard)return;
+  if(!card||expandedCard||card.classList.contains('chart-unavailable'))return;
   expandedCard=card;expandedFocus=focusTarget||card.querySelector('.plot-expand-action');expandedPlaceholder=document.createComment('plot-card-original-position');card.parentNode.insertBefore(expandedPlaceholder,card);
   const title=card.querySelector('.card-head h3')?.textContent?.trim()||'Plot';expandedOverlay=document.createElement('section');expandedOverlay.className='plot-fullscreen';expandedOverlay.setAttribute('role','dialog');expandedOverlay.setAttribute('aria-modal','true');expandedOverlay.setAttribute('aria-label',`${title} in fullscreen`);
   expandedOverlay.innerHTML=`<header class="plot-fullscreen-top"><div><span class="eyebrow">EXPANDED VIEW</span><h2>${esc(title)}</h2></div><button type="button" class="button primary plot-fullscreen-back" aria-label="Back to dashboard">← Back</button></header><div class="plot-fullscreen-body"></div>`;

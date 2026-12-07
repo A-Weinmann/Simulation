@@ -1,8 +1,9 @@
+// Generated from src/optimization-ui.ts by build.js.
 (function () {
   'use strict';
   const Core = window.SimOptimizationCore;
   if (!Core) return;
-  let cfg = null, candidates = [], activeCandidate = null, coreResult = null, paretoStatus = {}, frozenReference = null;
+  let cfg                                                                                                                                            = null, candidates = [], activeCandidate = null, coreResult = null, paretoStatus = {}, frozenReference = null;
   const get = id => document.getElementById(id);
   const safeParse = (text, fallback) => { try { return text ? JSON.parse(text) : fallback; } catch { return fallback; } };
   const persist = () => { try { localStorage.setItem('simOptimizationCandidates', JSON.stringify(candidates)); localStorage.setItem('simOptimizationConfig', JSON.stringify(cfg)); if(frozenReference)localStorage.setItem('simOptimizationReference',JSON.stringify(frozenReference)); } catch {} };
