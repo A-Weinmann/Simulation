@@ -5,11 +5,11 @@ An offline-first, local web app for the THA Simulation in AEC Assignment 2. It p
 ## Start on Windows 11
 
 1. Extract this folder anywhere on the computer.
-2. Run `SETUP.bat` once to check Python 3.10 or newer.
-3. Run `START.bat`. It starts a local server and opens the browser at `http://127.0.0.1:8765/app/`.
+2. Run `SETUP.bat` once to check for Python 3.10+ or Node.js 18+.
+3. Run `START.bat`. It starts a local server and opens the browser at `http://127.0.0.1:8765/app/`. Python is used when available; Node.js is the fallback.
 4. Close the terminal or press Ctrl+C to stop.
 
-No cloud account, network access, package installation, or third-party Python library is needed. The server binds to loopback only.
+No cloud account, network access, package installation, or third-party library is needed. The server binds to loopback only.
 
 ## Current functions
 
@@ -39,7 +39,7 @@ No cloud account, network access, package installation, or third-party Python li
 - English presentation mode with keyboard controls
 - Dark appearance and browser print/PDF
 
-The app uses standard HTML, CSS, JavaScript and Python's built-in HTTP server. Charts are drawn as native SVG, so the interface remains offline.
+The app uses standard HTML, CSS and JavaScript with Python's built-in or Node.js's built-in HTTP server. Charts are drawn as native SVG, so the interface remains offline.
 
 ## Included data and provenance
 

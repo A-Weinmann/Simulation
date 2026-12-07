@@ -9,7 +9,14 @@ if %errorlevel%==0 (
 where python >nul 2>nul
 if %errorlevel%==0 (
   python serve.py
+  if not errorlevel 1 goto :eof
+)
+where node >nul 2>nul
+if %errorlevel%==0 (
+  node serve.js
   goto :eof
 )
-echo Python 3 was not found. Run SETUP.bat or install Python 3.10 or newer.
+echo No usable Python or Node.js runtime was found.
+echo Run SETUP.bat for the supported options, then try START.bat again.
 pause
+

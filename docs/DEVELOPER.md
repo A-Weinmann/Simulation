@@ -2,7 +2,7 @@
 
 ## Data flow
 
-`serve.py` exposes this directory on loopback. `app/app.js` loads the result CSV and JSON files, parses them in the browser, separates main/reference/material runs, calculates HPC utilities and scores, checks Pareto dominance, then draws SVG charts. No server-side simulation or data mutation occurs.
+`START.bat` prefers `serve.py` when Python 3.10+ is executable and falls back to `serve.js` when Node.js is available. Both local servers bind to loopback. `app/app.js` loads the result CSV and JSON files, parses them in the browser, separates main/reference/material runs, calculates HPC utilities and scores, checks Pareto dominance, then draws SVG charts. No server-side simulation or data mutation occurs.
 
 ## Add a scenario
 
